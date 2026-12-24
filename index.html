@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" class="still">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--head-->
+    <meta name="theme-color" content="#08070B" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script>
+      // "still" is the calm version: everything stacked and readable. It stays on without scripts, with reduced motion, or if loading fails.
+      (function (h) {
+        h.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight >= 540) h.classList.remove('still');
+        setTimeout(function () { if (!h.classList.contains('ready')) h.classList.add('still'); }, 12000);
+      })(document.documentElement);
+    </script>
+  </head>
+  <body>
+    <!--app-->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

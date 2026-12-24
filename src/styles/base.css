@@ -1,0 +1,70 @@
+:root {
+  --ink: #08070b; --red: #f32e35; --indigo: #4e50de;            /* the palette */
+  --pale: #d8d8fb; --dim: #9c9deb;                               /* indigo, lightened for reading */
+  --m: clamp(18px, 2.9vw, 56px); --rail: clamp(0px, 2.4vw, 40px);
+  --lvh: 100lvh; --svh: 100svh;
+  --sans: 'Archivo Variable', 'Arial Narrow', Arial, sans-serif; --mono: 'Martian Mono Variable', ui-monospace, Consolas, monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--pale); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+html.still, html:not(.js) { scrollbar-width: auto; }
+body { margin: 0; font: 400 17px/1.5 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; } ul, ol { list-style: none; } i { font-style: normal; }
+a { color: inherit; } b { font-weight: 700; }
+::selection { background: var(--red); color: var(--ink); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 20; top: 0; left: 0; padding: 12px 18px; background: var(--red); color: var(--ink); transform: translateY(-110%); } .skip:focus { transform: none; } .scene:focus, .bud:focus, .band:focus, .groups [id]:focus { outline: none; }
+
+/* Display type: Archivo at its narrowest and heaviest. --w is the width axis, 62 to 125. */
+.d { font-family: var(--sans); font-weight: 900; font-variation-settings: 'wdth' var(--w, 62); text-transform: uppercase; line-height: 0.84; letter-spacing: -0.012em; word-spacing: 0.1em; }
+.mono { font: 400 13px/1.6 var(--mono); font-variation-settings: 'wdth' 75; letter-spacing: 0.06em; text-transform: uppercase; }
+.l { display: inline-block; will-change: transform; } .w { display: inline-block; }
+.ln { display: block; overflow: visible clip; overflow-clip-margin: 0.03em; padding-top: 0.04em; } .ln > span { display: block; will-change: transform; }
+.lw { display: inline-block; overflow: clip; overflow-clip-margin: 0.04em; vertical-align: top; } .lw > span { display: inline-block; will-change: transform; }
+.inked .l { color: var(--red); position: relative; } .inked .l::after { content: ''; position: absolute; inset: 0; background: var(--wear, none) 0 0 / 512px; pointer-events: none; } .inked .l:nth-child(2n)::after { background-position: 180px 90px; } .inked .l:nth-child(3n)::after { background-position: 330px 260px; }
+
+.scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.js .scene { height: calc(var(--len) * var(--svh)); }
+.pin { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; height: var(--svh); overflow: clip; min-width: 0; }
+.back { z-index: 1; height: var(--lvh); } .front { z-index: 3; }
+.fill { background: var(--ink); } [data-theme='onRed'] > .fill { background: var(--red); } [data-theme='onIndigo'] > .fill { background: var(--indigo); }
+[data-theme='onRed'] { color: var(--ink); } [data-theme='onIndigo'] { color: #f3f3ff; }
+.dome { margin-top: -12vh; } .dome > .fill { border-radius: 50% 50% 0 0 / var(--k, 0px) var(--k, 0px) 0 0; }
+#gl { position: fixed; inset: 0; width: 100%; height: var(--lvh); z-index: 2; pointer-events: none; }
+.grain { position: fixed; inset: -120px; z-index: 5; pointer-events: none; background: var(--noise, none) 0 0 / 220px; opacity: 0.085; animation: grain 0.9s steps(1) infinite; }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-61px, 37px); } 40% { transform: translate(43px, -71px); } 60% { transform: translate(-87px, -23px); } 80% { transform: translate(71px, 59px); } }
+
+.nav { position: fixed; z-index: 8; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 20px calc(var(--m) + var(--rail)) 0 var(--m); color: var(--red); pointer-events: none; transition: color 0.25s, transform 0.5s var(--out); }
+.nav::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -16px; background: linear-gradient(rgb(8 7 11 / 0.94) 42%, transparent); transition: opacity 0.25s; } html:is([data-under='onRed'], [data-under='onIndigo']) .nav::before { opacity: 0; }
+.nav.away:not(:focus-within) { transform: translateY(-105%); }
+.nav a { pointer-events: auto; text-decoration: none; } .nav__mark { font-size: 23px; }
+.nav nav { display: flex; gap: clamp(16px, 3vw, 52px); font: 500 13px/1 var(--mono); font-variation-settings: 'wdth' 75; }
+.nav nav a { padding: 12px 2px; position: relative; } .nav nav a::after { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--out); }
+.nav nav a:hover::after, .nav nav a[aria-current]::after { transform: none; }
+html[data-under='onRed'] .nav { color: var(--ink); } html[data-under='onIndigo'] .nav { color: #f3f3ff; }
+.vine { position: fixed; z-index: 7; top: 0; right: 0; width: calc(var(--rail) + 22px); height: 100svh; color: var(--red); transition: color 0.25s; pointer-events: none; }
+html[data-under='onRed'] .vine, html[data-under='onIndigo'] .vine { color: var(--ink); }
+.vine svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vine a { position: absolute; right: 4px; width: 34px; height: 30px; margin-top: -15px; pointer-events: auto; }
+.vine a span { position: absolute; right: 100%; top: 50%; transform: translate(8px, -50%); opacity: 0; background: currentColor; font: 500 13px/1 var(--mono); font-variation-settings: 'wdth' 75; padding: 7px 9px; white-space: nowrap; transition: opacity 0.2s, transform 0.3s var(--out); pointer-events: none; }
+.vine a span i { color: var(--ink); } html[data-under='onRed'] .vine a span i, html[data-under='onIndigo'] .vine a span i { color: var(--pale); }
+.vine a:hover span, .vine a:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+
+.btn { display: inline-block; padding: 16px 24px 15px; background: var(--red); color: var(--ink); font: 700 16px/1 var(--sans); text-decoration: none; border: 0; border-radius: 0; cursor: pointer; transition: transform 0.35s var(--out), background-color 0.2s, color 0.2s; }
+.btn:hover { background: var(--pale); } .btn:active { transform: scale(0.97); }
+.link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-underline-offset 0.3s var(--out); } .link:hover { text-underline-offset: 9px; }
+.status { font-size: 15px; } .status b { color: var(--red); margin-right: 0.5em; } [data-theme='onIndigo'] .status b, [data-theme='onRed'] .status b { color: inherit; }
+.tools { font-size: 15px; color: var(--dim); } [data-theme='onIndigo'] .tools { color: inherit; }
+
+/* No script, or reduced motion: everything is shown, stacked and still. */
+html.still .scene, html:not(.js) .scene { height: auto; } html.still .pin, html:not(.js) .pin { position: relative; height: auto; min-height: 100svh; overflow: clip; }
+html.still .back, html:not(.js) .back { position: absolute; inset: 0; height: 100%; } html.still .dome { margin-top: 0; }
+html.still .grain { animation: none; }
+/* While the scripts load: a dark page, and after a moment a stem that starts to grow. */
+html.js:not(.still):not(.ready) .scene { visibility: hidden; }
+html.js:not(.still):not(.ready) main::before { content: ''; position: fixed; right: 27vw; bottom: 0; width: 3px; height: 46svh; background: var(--red); transform: scaleY(0); transform-origin: 50% 100%; animation: sprout 7s 0.6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes sprout { to { transform: none; } }
+html:not(.js) :is(.bud__mini, .vine, #gl) { display: none; }
