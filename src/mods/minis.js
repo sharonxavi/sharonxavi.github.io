@@ -1,4 +1,4 @@
-// Five small engraved drawings, one for each of the smaller projects.
+// Six small engraved drawings, one for each of the smaller projects.
 import { rng, clamp, lerp, range, smooth, linear, back, TAU, INK, RED, INDIGO } from '../lib/util.js';
 
 const PALE = '#D8D8FB', DIM = '#9C9DEB', DEEP = '#2A2B86';
@@ -472,7 +472,40 @@ function fakenews(c) {
   };
 }
 
-const KINDS = { diabetes, twitter, osteo, finbert, fakenews };
+/* ---------- hotel: six reviews find their place ---------- */
+
+// The six test reviews of the demo: lane (0 urgent, 1 high, 2 normal), place in the lane, stars given.
+const REVIEWS = [[2, 0, 5], [1, 0, 2], [0, 0, 4], [1, 1, 1], [2, 1, 3], [2, 2, 4]], LANES = [['Urgent', '4 hours'], ['High', '24 hours'], ['Normal', '72 hours']];
+function hotel(c) {
+  let W, H, cw, ch, x0, step, fs, small;
+  const laneY = (k) => H * (0.17 + k * 0.33);
+  const slip = (x, y, a, stars, hot, i) => {
+    const l = -cw / 2, t = -ch / 2, col = hot > 0.5 ? RED : PALE; c.save(); c.translate(x, y); c.rotate(a);
+    c.beginPath(); c.rect(l, t, cw, ch); c.fillStyle = INK; c.fill(); if (hot > 0.5) glow(c);
+    c.fillStyle = col; c.beginPath(); const b = small ? 0.6 : 0.85;
+    cut(c, l, t, -l, t, b, b * 1.5, b); cut(c, l, -t, -l, -t, b, b * 1.9, b); cut(c, l, t, l, -t, b, b * 1.4, b); cut(c, -l, t, -l, -t, b, b * 1.9, b);
+    const m = cw * 0.11, r = Math.min(cw * 0.043, ch * 0.075); for (let k = 0; k < stars; k++) dot(c, l + m + r + k * r * 3.3, t + ch * 0.24, r); c.fill();
+    c.strokeStyle = hot > 0.5 ? RED : DIM; c.lineWidth = 0.9; c.beginPath(); for (let k = stars; k < 5; k++) { const x1 = l + m + r + k * r * 3.3; c.moveTo(x1 + r * 0.85, t + ch * 0.24); c.arc(x1, t + ch * 0.24, r * 0.85, 0, TAU); } c.stroke();
+    c.fillStyle = hot > 0.5 ? RED : DIM; c.beginPath(); for (let k = 0; k < 3; k++) { const y1 = t + ch * (0.49 + k * 0.17), n = 14, e = (cw - m * 2) * (k === 2 ? 0.45 + 0.3 * ((i * 0.37) % 1) : 1); for (let j = 0; j < n; j++) { X[j] = l + m + (j / (n - 1)) * e; Y[j] = y1 + nz(j * 1.3 + k * 9 + i * 31) * (small ? 0.7 : 1.2); } burin(c, n, (j) => (small ? 0.45 : 0.7) * Math.sin(Math.PI * clamp(0.08 + (j / n) * 0.9))); } c.fill(); c.restore();
+  };
+  return {
+    resize(w, h) { W = w; H = h; small = w < 400; fs = small ? 12 : 17; x0 = small ? 62 : Math.max(96, w * 0.19); step = (w - x0) / 3; cw = step * 0.82; ch = h * 0.245; },
+    draw(p, t) {
+      LANES.forEach(([name, time], k) => {
+        const y = laneY(k), on = range(p, 0.06 + k * 0.04, 0.24 + k * 0.04), col = k ? PALE : RED, n = 40, by = y + ch / 2 + H * 0.028; if (on < 0.01) return;
+        c.globalAlpha = on; word(c, name, 0, y - fs * 0.6, fs, col, 'left'); word(c, time, 0, y + fs * 0.75, fs * (small ? 0.92 : 0.82), k ? DIM : RED, 'left');
+        c.fillStyle = k ? DIM : RED; c.beginPath(); for (let i = 0; i < n; i++) { X[i] = (i / (n - 1)) * W * on; Y[i] = by + nz(i * 0.5 + k * 50) * 1.1; } burin(c, n, (i) => 0.75 * Math.sin(Math.PI * clamp(0.05 + (i / n) * 0.95))); c.fill(); c.globalAlpha = 1;
+      });
+      const px = W - cw * 0.62, py = H * 0.5;
+      [5, 4, 3, 2, 1, 0].forEach((i) => { // the pile at the right, first review on top
+        const [lane, at, stars] = REVIEWS[i], q = range(p, 0.14 + i * 0.04, 0.29 + i * 0.04), up = Math.sin(q * Math.PI), rest = 1 - q;
+        slip(lerp(px - i * 2, x0 + step * at + cw / 2, q), lerp(py + i * 2.5, laneY(lane), q) - up * H * 0.05, (i % 2 ? 1 : -1) * (0.05 + i * 0.022) * rest + up * 0.16 + Math.sin(t * 0.8 + i * 1.9) * 0.012, stars, lane ? 0 : q, i);
+      });
+    },
+  };
+}
+
+const KINDS = { hotel, diabetes, twitter, osteo, finbert, fakenews };
 /** Is there a drawing for this project? */
 export const has = (kind) => kind in KINDS;
 

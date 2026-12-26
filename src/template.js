@@ -17,7 +17,7 @@ const ext = (href, label, cls = 'link') => `<a class="${cls}" href="${href}" tar
 const phi3 = reply.tokens.join('').replace(/\s+/g, ' ').trim();
 const nav = [['Work', '#work'], ['Experience', '#experience'], ['Skills', '#skills'], ['Contact', '#contact']];
 const FEATURED = ['invoice', 'detective', 'corep', 'chatbot', 'xray'], small = projects.filter((p) => !FEATURED.includes(p.id)), buds = small.filter((p) => p.stage !== 'seed'), seeds = small.filter((p) => p.stage === 'seed');
-const count = (n) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? n;
+const count = (n) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'][n] ?? n;
 const caseLink = (id, cls = 'link') => (cases[id] ? `<a class="${cls}" href="#case-${id}">${esc(cases[id].button)}</a>` : '');
 const code = (p) => (p.link ? ` ${ext(p.link, 'Read the code on GitHub')}` : '');
 const target = (p) => (FEATURED.includes(p.id) ? p.id : p.stage === 'seed' ? 'seeds' : 'p-' + p.id), slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -122,7 +122,7 @@ const xray = scene('xray', 3.2, 'night', back(`<div class="xray__stage" data-mod
 
 /** The numbers a project ended with, and how to read them. */
 const nums = (p) => (p.results ? `<dl class="nums">${p.results.map(([n, t]) => `<div><dt class="d">${esc(n)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : '') + (p.note ? `<p class="note">${esc(p.note)}</p>` : '');
-const budsS = scene('buds', 5.6, 'night', front(`<h2 class="sr">More projects</h2><div class="track">
+const budsS = scene('buds', 6.7, 'night', front(`<h2 class="sr">More projects</h2><div class="track">
   ${buds.map((p, i) => `<article class="bud" data-i="${i}" data-stage="${p.stage}" id="p-${p.id}"><div class="bud__hang"></div><div class="bud__mini" data-mini="${p.id}"></div><h3 class="d">${esc(p.title)}</h3><p>${esc(p.text)}</p>${nums(p)}${p.tools ? `<p class="tools">${esc(p.tools)}</p>` : ''}<p class="status" data-stage="${p.stage}">${p.stage === 'bloom' ? '' : `<b>${stages[p.stage][0]}</b> ${esc(p.next || stages[p.stage][1])}`}${p.link ? ` ${ext(p.link, 'Read the code on GitHub')}` : ''} ${caseLink(p.id)}</p></article>`).join('')}</div>`, 'buds'));
 
 const seedsS = !seeds.length ? '' : scene('seeds', 2.8, 'onRed', back(`<div class="roots" data-mod="roots"></div>`, 'fill') + front(`

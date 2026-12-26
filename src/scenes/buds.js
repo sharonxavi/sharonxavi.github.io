@@ -28,7 +28,7 @@ export default function buds(el, api) {
       for (const b of B) {
         const left = b.l + x, k = clamp((s.w - left) / (s.w + b.w)), mid = 1 - clamp(Math.abs(k - 0.5) * 2.4), on = left < s.w + 40 && left + b.w > -40;
         for (let n = 0; n < swings; n++) { b.v = (b.v + (-b.a * 0.035 + s.vel * 0.0011)) * 0.93; b.a += b.v; } // a small pendulum, pushed by the scroll
-        if (!on) continue; if (!s.off) b.mini?.update({ ...s, p: k });
+        if (!on) continue; if (!s.off) b.mini?.update({ ...s, p: b.i ? k : k * s.enter }); // the first drawing plays while the section arrives
         const e = Math.sign(0.5 - k) * Math.max(0, Math.abs(0.5 - k) - 0.17) * 1.5; // the lines arrive apart, stand together while you read, then part again
         put(b.h, `translate3d(${(e * 130).toFixed(1)}px,0,0)`); b.ps.forEach((n, j) => put(n, `translate3d(${(e * (190 + j * 55)).toFixed(1)}px,0,0)`));
         if (!G.visible) continue; const o = range(tip, b.x, b.x + 0.5), L = (api.small ? 0.36 : 0.43) * o * (b.mini ? 1 : 1.45), a = b.a + Math.sin(s.t * 0.9 + b.i) * 0.05; if (o < 0.03) continue;
